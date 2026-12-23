@@ -200,7 +200,7 @@
                             <td class="py-4 px-4 font-mono font-bold text-slate-900 whitespace-nowrap">
                                 {{ $req->ticket_no }}
                                 @if($req->is_cito)
-                                    <span class="block text-[10px] font-sans font-bold text-rose-600 uppercase">🚨 CITO</span>
+                                    <span class="block text-[10px] font-sans font-bold text-rose-600 uppercase">Darurat</span>
                                 @endif
                             </td>
                             <td class="py-4 px-4 font-bold text-slate-800 whitespace-nowrap">
@@ -217,8 +217,8 @@
                                     @foreach($req->items as $item)
                                         <li class="flex items-center gap-2">
                                             <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                                            <span class="font-medium text-slate-800">{{ $item->item->name ?? '-' }}</span>
-                                            <span class="font-bold text-slate-900">({{ $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }})</span>
+                                            <span class="font-medium text-slate-800">{{ $item->displayName() }}</span>
+                                            <span class="font-bold text-slate-900">({{ $item->qty_fulfilled ?? $item->qty }} {{ $item->displayUnit() }})</span>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -257,9 +257,7 @@
         <div class="pb-3 mb-4">
             <div class="flex items-center justify-between gap-4">
                 <div class="w-16 h-16 shrink-0 flex items-center justify-center">
-                    <div class="w-14 h-14 rounded-xl bg-emerald-700 flex items-center justify-center text-white font-black text-2xl border-2 border-emerald-800">
-                        M
-                    </div>
+                    <img src="{{ asset('images/logo-rsmm.png') }}" alt="Logo RSMM" class="w-14 h-14 object-contain">
                 </div>
                 <div class="flex-1 text-center">
                     <h3 class="text-[11px] font-bold uppercase tracking-widest text-slate-700 leading-tight">Pimpinan Cabang Muhammadiyah Randudongkal</h3>
@@ -355,7 +353,7 @@
                         <td class="border border-slate-600 px-1.5 py-1 font-mono font-bold text-[9px]">
                             {{ $req->ticket_no }}
                             @if($req->is_cito)
-                                <span class="text-[8px] block text-rose-700 font-bold uppercase">[CITO]</span>
+                                <span class="text-[8px] block text-rose-700 font-bold uppercase">[Darurat]</span>
                             @endif
                         </td>
                         <td class="border border-slate-600 px-1.5 py-1 font-bold">{{ $req->unit->name ?? '-' }}</td>
@@ -366,7 +364,7 @@
                         <td class="border border-slate-600 px-1.5 py-1">
                             <ul class="space-y-0.5">
                                 @foreach($req->items as $item)
-                                    <li>&bull; {{ $item->item->name ?? '-' }} <strong>({{ $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }})</strong></li>
+                                    <li>&bull; {{ $item->displayName() }} <strong>({{ $item->qty_fulfilled ?? $item->qty }} {{ $item->displayUnit() }})</strong></li>
                                 @endforeach
                             </ul>
                         </td>

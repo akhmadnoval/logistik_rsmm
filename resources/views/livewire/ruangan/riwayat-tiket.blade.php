@@ -33,7 +33,7 @@
                                 Menunggu
                             </span>
                         @elseif($req->status === 'diproses')
-                            <span class="px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase bg-blue-50 text-blue-700 border border-blue-300 animate-pulse">
+                            <span class="px-3 py-1 rounded-lg text-xs font-semibold uppercase bg-blue-50 text-blue-700 border border-blue-200">
                                 Diproses
                             </span>
                         @elseif($req->status === 'siap_diambil')

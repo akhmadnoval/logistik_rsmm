@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-100">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? 'Logistik RSMM' }} - RS Muhammadiyah Mardhatillah</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rsmm.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800" rel="stylesheet" />
@@ -55,7 +56,7 @@
         }
     </style>
 </head>
-<body class="h-full font-sans antialiased text-slate-800 bg-slate-100" x-data="{ sidebarOpen: false }">
+<body class="h-full font-sans antialiased text-slate-800 bg-slate-50" x-data="{ sidebarOpen: false }">
     @php
         $user = auth()->user();
         $isSuperAdmin = $user?->isSuperAdmin() ?? false;
@@ -87,9 +88,7 @@
                     <!-- Mobile Logo & Close -->
                     <div class="flex h-20 shrink-0 items-center justify-between border-b border-slate-800">
                         <div class="flex items-center gap-3.5">
-                            <div class="w-11 h-11 rounded-2xl bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-                                M
-                            </div>
+                            <img src="{{ asset('images/logo-rsmm.png') }}" alt="Logo RSMM" class="w-11 h-11 object-contain shrink-0">
                             <div>
                                 <h1 class="text-base font-bold text-white leading-tight">Logistik RSMM</h1>
                                 <p class="text-xs text-slate-400">RSM Mardhatillah</p>
@@ -109,48 +108,41 @@
         </div>
     </div>
 
-    <!-- Desktop Static Sidebar (280px Fixed Width) -->
-    <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-[280px] lg:flex-col bg-slate-900 border-r border-slate-800 text-slate-300 print:hidden">
-        <!-- Brand Header (280px x 80px) -->
-        <div class="flex h-20 shrink-0 items-center gap-3.5 px-6 border-b border-slate-800 bg-slate-950/60">
-            <div class="w-12 h-12 rounded-2xl bg-emerald-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-emerald-900/40">
-                M
-            </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="text-lg font-bold text-white tracking-tight leading-tight">Logistik RSMM</h1>
-                    <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                        {{ $isSuperAdmin ? 'SUPER ADMIN' : 'LOGISTIK' }}
-                    </span>
-                </div>
-                <p class="text-xs text-slate-400 font-medium">RSM Mardhatillah</p>
+    <!-- Desktop Static Sidebar (288px Fixed Width) -->
+    <aside class="hidden lg:fixed lg:inset-y-0 lg:z-40 lg:flex lg:w-72 lg:flex-col bg-slate-900 border-r border-slate-800 text-slate-300 print:hidden">
+        <!-- Brand Header -->
+        <div class="flex h-18 shrink-0 items-center gap-3.5 px-5 border-b border-slate-800 bg-slate-950/50">
+            <img src="{{ asset('images/logo-rsmm.png') }}" alt="Logo RSMM" class="w-10 h-10 object-contain shrink-0">
+            <div class="min-w-0">
+                <h1 class="text-base font-bold text-white tracking-tight truncate">Logistik RSMM</h1>
+                <p class="text-xs text-slate-400 truncate">RSM Mardhatillah</p>
             </div>
         </div>
 
         <!-- Sidebar Navigation Scroll Area -->
-        <div class="flex flex-1 flex-col overflow-y-auto px-4 py-6 scrollbar-thin">
+        <div class="flex flex-1 flex-col overflow-y-auto px-3 py-4 scrollbar-thin">
             @include('layouts.partials.sidebar-nav')
         </div>
 
         <!-- User Profile & Logout at Bottom -->
         @auth
-        <div class="p-4 border-t border-slate-800 bg-slate-950/60">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3.5 truncate">
-                    <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
+        <div class="p-3.5 border-t border-slate-800 bg-slate-950/50">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 truncate">
+                    <div class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-white font-semibold text-xs shrink-0">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
                     <div class="truncate">
-                        <p class="text-sm font-bold text-white truncate">{{ $user->name }}</p>
-                        <p class="text-xs text-slate-400 font-mono">@<span>{{ $user->username }}</span></p>
+                        <p class="text-xs font-semibold text-white truncate">{{ $user->name }}</p>
+                        <p class="text-[11px] text-slate-400 truncate">{{ $isSuperAdmin ? 'Super Admin' : 'Petugas Gudang' }}</p>
                     </div>
                 </div>
 
                 <form action="{{ route('logout') }}" method="POST" class="shrink-0">
                     @csrf
                     <button type="submit" title="Keluar dari sistem" 
-                        class="p-2.5 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                     </button>
                 </form>
             </div>
@@ -158,42 +150,32 @@
         @endauth
     </aside>
 
-    <!-- Main Content Area with Left Padding for 280px Sidebar -->
-    <div class="lg:pl-[280px] print:pl-0 flex flex-col min-h-screen print:min-h-0 print:bg-white">
+    <!-- Main Content Area with Left Padding for 288px Sidebar -->
+    <div class="lg:pl-72 print:pl-0 flex flex-col min-h-screen print:min-h-0 print:bg-white">
         <!-- Top Sticky Header -->
-        <header class="sticky top-0 z-30 flex h-20 shrink-0 items-center gap-x-4 border-b border-slate-200/90 bg-white/95 backdrop-blur-md px-6 lg:px-10 shadow-xs justify-between print:hidden">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-x-4 border-b border-slate-200 bg-white px-5 lg:px-8 justify-between print:hidden">
             <!-- Mobile Toggle Button -->
-            <button type="button" @click="sidebarOpen = true" class="lg:hidden -m-2.5 p-2.5 text-slate-700 hover:text-slate-900 focus:outline-hidden">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <button type="button" @click="sidebarOpen = true" class="lg:hidden -m-2 p-2 text-slate-600 hover:text-slate-900 focus:outline-hidden">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
 
-            <!-- Top Header Breadcrumb / Hospital Identity -->
-            <div class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100"></span>
-                <span class="text-sm font-bold text-slate-800">RS Muhammadiyah Mardhatillah Randudongkal</span>
+            <!-- Top Header Identity -->
+            <div class="text-sm font-semibold text-slate-700 truncate">
+                RS Muhammadiyah Mardhatillah Randudongkal
             </div>
 
             <!-- Top Right Indicators -->
-            <div class="flex items-center gap-4">
-                <!-- Live Queue Quick Button (Larger Counter Pill) -->
+            <div class="flex items-center gap-3 shrink-0">
                 <a href="{{ route('gudang.queue') }}" 
-                    class="relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold {{ $pendingCount > 0 ? 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 shadow-xs' : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100' }} transition">
-                    @if($pendingCount > 0)
-                        <span class="flex h-2.5 w-2.5 relative">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-                        </span>
-                    @endif
-                    <span>Antrean Masuk: <strong class="text-amber-800">{{ $pendingCount }}</strong></span>
+                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition {{ $pendingCount > 0 ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100' }}">
+                    <span>Antrean Masuk:</span>
+                    <span class="font-bold {{ $pendingCount > 0 ? 'text-amber-800' : 'text-slate-800' }}">{{ $pendingCount }}</span>
                 </a>
 
                 @auth
-                <div class="hidden sm:flex items-center gap-2.5 pl-3 border-l border-slate-200">
-                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mode:</span>
-                    <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-emerald-100 text-emerald-800">
-                        {{ $isSuperAdmin ? 'Super Admin' : 'Petugas Loket Gudang' }}
-                    </span>
-                </div>
+                <span class="hidden sm:inline-block text-xs font-medium text-slate-500 pl-3 border-l border-slate-200">
+                    {{ $isSuperAdmin ? 'Super Admin' : 'Petugas Gudang' }}
+                </span>
                 @endauth
             </div>
         </header>
@@ -233,5 +215,6 @@
     </div>
 
     @livewireScripts
+    @include('layouts.partials.loading-button-script')
 </body>
 </html>

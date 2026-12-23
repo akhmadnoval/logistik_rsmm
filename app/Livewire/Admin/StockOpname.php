@@ -137,4 +137,3 @@ class StockOpname extends Component
         ])->layout('layouts.app', ['title' => 'Stock Opname Logistik']);
     }
 }
-

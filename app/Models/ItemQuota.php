@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['item_id', 'unit_id', 'max_qty', 'period'])]
+#[Fillable(['item_id', 'unit_id', 'max_qty', 'period', 'show_to_unit'])]
 class ItemQuota extends Model
 {
     /**
@@ -18,6 +18,7 @@ class ItemQuota extends Model
     {
         return [
             'max_qty' => 'integer',
+            'show_to_unit' => 'boolean',
         ];
     }
 

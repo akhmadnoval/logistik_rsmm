@@ -14,7 +14,7 @@
                         Menunggu Diproses
                     </span>
                 @elseif($request->status === 'diproses')
-                    <span class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-300 animate-pulse inline-block">
+                    <span class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 inline-block">
                         Sedang Disiapkan
                     </span>
                 @elseif($request->status === 'siap_diambil')
@@ -71,7 +71,7 @@
                 <p class="font-semibold text-slate-700 font-mono">{{ $request->created_at->format('d/m/Y H:i') }} WIB</p>
             </div>
             <div>
-                <span class="text-xs uppercase font-bold text-slate-400 block mb-1">Target Penyiapan (SLA)</span>
+                <span class="text-xs uppercase font-bold text-slate-400 block mb-1">Target Penyiapan</span>
                 <p class="font-black text-emerald-700">&plusmn; 10 Menit</p>
             </div>
         </div>
@@ -83,12 +83,17 @@
                 @foreach($request->items as $item)
                     <div class="p-4 flex items-center justify-between bg-white hover:bg-slate-50/50">
                         <div>
-                            <p class="font-bold text-slate-900 text-base">{{ $item->item->name ?? '-' }}</p>
-                            <p class="text-xs text-slate-500">{{ $item->item->category->name ?? 'Logistik' }}</p>
+                            <div class="flex items-center gap-2">
+                                <p class="font-bold text-slate-900 text-base">{{ $item->displayName() }}</p>
+                                @if($item->isCustom())
+                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 border border-amber-300">Non-Katalog</span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-slate-500">{{ $item->displayCategory() }}</p>
                         </div>
                         <div class="text-right">
                             <span class="text-sm font-black bg-slate-100 px-3 py-1.5 rounded-lg text-slate-900">
-                                {{ $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }}
+                                {{ $item->qty }} {{ $item->displayUnit() }}
                             </span>
                         </div>
                     </div>

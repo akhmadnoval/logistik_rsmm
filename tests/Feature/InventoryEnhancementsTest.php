@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\BarangMasuk;
+use App\Livewire\Admin\MasterBarang;
 use App\Livewire\Admin\StockOpname;
 use App\Livewire\Gudang\LiveQueue;
 use App\Livewire\Gudang\ReturBarang;
@@ -22,9 +23,9 @@ class InventoryEnhancementsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_routine_order_rejected_outside_monday_and_thursday_unless_cito(): void
+    public function test_routine_order_rejected_outside_unit_schedule_and_requires_phone_on_schedule(): void
     {
-        // Simulate a Wednesday (ISO day 3, outside schedule)
+        // Simulate a Wednesday (ISO day 3, outside default Monday/Thursday schedule)
         Carbon::setTestNow(Carbon::parse('2026-11-11 10:00:00'));
 
         $unit = Unit::firstOrCreate(
@@ -41,9 +42,10 @@ class InventoryEnhancementsTest extends TestCase
             'min_stock' => 5,
         ]);
 
-        // Attempt routine order on Wednesday without CITO -> should fail with validation error
+        // Attempt order on Wednesday -> rejected (must go directly to warehouse for emergency items)
         Livewire::test(FormPengajuan::class, ['token' => $unit->qr_token])
             ->set('requester_name', 'Perawat Budi')
+            ->set('requester_phone', '081234567890')
             ->set('cart', [
                 [
                     'item_id' => $item->id,
@@ -56,12 +58,27 @@ class InventoryEnhancementsTest extends TestCase
             ->call('submit')
             ->assertHasErrors(['cart']);
 
-        // Now activate CITO mode with justification and Karu approval -> should pass!
+        // Simulate Thursday (ISO day 4, scheduled day) without phone -> rejected
+        Carbon::setTestNow(Carbon::parse('2026-11-12 10:00:00'));
+
         Livewire::test(FormPengajuan::class, ['token' => $unit->qr_token])
             ->set('requester_name', 'Perawat Budi')
-            ->set('is_cito', true)
-            ->set('cito_reason', 'Stok darurat tindakan operasi cito')
-            ->set('approved_by_karu', 'Ns. Siti Fatimah')
+            ->set('cart', [
+                [
+                    'item_id' => $item->id,
+                    'item_name' => $item->name,
+                    'category_name' => 'BMHP Test',
+                    'unit_of_measure' => 'Pcs',
+                    'quantity' => 2,
+                ],
+            ])
+            ->call('submit')
+            ->assertHasErrors(['requester_phone']);
+
+        // With WhatsApp phone on scheduled day -> succeeds
+        Livewire::test(FormPengajuan::class, ['token' => $unit->qr_token])
+            ->set('requester_name', 'Perawat Budi')
+            ->set('requester_phone', '081234567890')
             ->set('cart', [
                 [
                     'item_id' => $item->id,
@@ -77,9 +94,7 @@ class InventoryEnhancementsTest extends TestCase
 
         $this->assertDatabaseHas('requests', [
             'unit_id' => $unit->id,
-            'is_cito' => true,
-            'is_off_schedule' => true,
-            'cito_reason' => 'Stok darurat tindakan operasi cito',
+            'requester_phone' => '081234567890',
         ]);
 
         Carbon::setTestNow(); // reset
@@ -223,6 +238,22 @@ class InventoryEnhancementsTest extends TestCase
             'type' => 'retur',
             'qty' => 3,
             'unit_id' => $unit->id,
+        ]);
+
+        // 3. Sesuaikan Fisik directly from Katalog Barang (MasterBarang)
+        Livewire::test(MasterBarang::class)
+            ->call('openOpnameModal', $item->id)
+            ->set('physicalStock', 19)
+            ->set('opnameReasonCategory', 'Barang Rusak / Cacat Kemasan')
+            ->set('opnameNotes', '2 rim basah')
+            ->call('submitOpname')
+            ->assertHasNoErrors();
+
+        $this->assertEquals(19, $item->fresh()->stock);
+        $this->assertDatabaseHas('stock_movements', [
+            'item_id' => $item->id,
+            'type' => 'opname',
+            'qty' => 2,
         ]);
     }
 }

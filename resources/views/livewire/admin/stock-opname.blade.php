@@ -154,8 +154,8 @@
                             <td class="py-3.5 px-4 font-mono text-xs text-slate-500 whitespace-nowrap">{{ $hist->created_at->format('d/m/Y H:i') }}</td>
                             <td class="py-3.5 px-4 font-bold text-slate-900">{{ $hist->item->name ?? '-' }}</td>
                             <td class="py-3.5 px-4 whitespace-nowrap">
-                                <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                                    ⚙️ OPNAME
+                                <span class="px-2.5 py-0.5 text-xs font-semibold rounded-md bg-slate-100 text-slate-700 border border-slate-200">
+                                    Opname
                                 </span>
                             </td>
                             <td class="py-3.5 px-4 text-right font-black text-slate-900 whitespace-nowrap">

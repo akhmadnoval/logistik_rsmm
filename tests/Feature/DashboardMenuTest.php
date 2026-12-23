@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -49,13 +50,18 @@ class DashboardMenuTest extends TestCase
             '/admin',
             '/admin/units',
             '/admin/items',
+            '/admin/kapasitas-unit',
             '/admin/barang-masuk',
+            '/admin/stock-opname',
             '/admin/aset-aspak',
             '/admin/whatsapp',
             '/admin/laporan',
             '/admin/akun',
+            '/admin/portal-qr',
             '/gudang',
             '/gudang/pengeluaran-darurat',
+            '/gudang/peminjaman-alat',
+            '/gudang/retur',
             '/gudang/logbook',
         ];
 
@@ -63,5 +69,14 @@ class DashboardMenuTest extends TestCase
             $response = $this->get($route);
             $response->assertStatus(200);
         }
+    }
+
+    public function test_ruangan_portal_menus_render_without_error(): void
+    {
+        $unit = Unit::where('is_active', true)->firstOrFail();
+
+        $this->get(route('ruangan.form', ['token' => $unit->qr_token]))->assertStatus(200);
+        $this->get(route('ruangan.stok-alat', ['token' => $unit->qr_token]))->assertStatus(200);
+        $this->get(route('ruangan.riwayat', ['token' => $unit->qr_token]))->assertStatus(200);
     }
 }

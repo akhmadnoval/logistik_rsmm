@@ -7,3 +7,21 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@media screen {
+    main table {
+        font-size: 0.9375rem;
+        line-height: 1.5;
+    }
+
+    main table thead th {
+        font-size: 0.8125rem;
+        padding-top: 0.95rem;
+        padding-bottom: 0.95rem;
+    }
+
+    main table tbody td {
+        padding-top: 1.05rem;
+        padding-bottom: 1.05rem;
+    }
+}

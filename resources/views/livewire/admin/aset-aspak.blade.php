@@ -2,18 +2,29 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-3">
-                <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-100 text-blue-800 border border-blue-200 uppercase tracking-wide">STANDAR KEMENKES RI</span>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Inventaris Aset (ASPAK)</h1>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">Pencatatan inventaris alat medis & fasilitas rumah sakit berdasarkan 9 parameter wajib standar ASPAK Kemenkes.</p>
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Inventaris Aset (ASPAK)</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Pencatatan alat medis &amp; barang pinjaman berdasarkan 9 parameter ASPAK Kemenkes.</p>
         </div>
 
-        <button type="button" wire:click="openCreateModal"
-            class="inline-flex items-center gap-2 px-5 py-2.5 min-h-[46px] bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-bold shadow-md shadow-emerald-600/20 transition cursor-pointer">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            <span>Tambah Aset ASPAK</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button" wire:click="downloadTemplate"
+                class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-lg text-sm font-semibold transition cursor-pointer">
+                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Template CSV</span>
+            </button>
+
+            <button type="button" wire:click="openImportModal"
+                class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Import CSV</span>
+            </button>
+
+            <button type="button" wire:click="openCreateModal"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-semibold transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                <span>Tambah Aset</span>
+            </button>
+        </div>
     </div>
 
     <!-- Filter & Search Controls -->
@@ -49,6 +60,8 @@
                         <th class="py-3.5 px-4 text-center">Tahun</th>
                         <th class="py-3.5 px-4">Distributor</th>
                         <th class="py-3.5 px-4">Izin Edar Kemenkes</th>
+                        <th class="py-3.5 px-4">Status Pinjam</th>
+                        <th class="py-3.5 px-4">Kondisi</th>
                         <th class="py-3.5 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -76,6 +89,25 @@
                                     <span class="text-slate-400">-</span>
                                 @endif
                             </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                @if(($asset->loan_status ?? 'tersedia') === 'dipinjam')
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                        Dipinjam: {{ $asset->borrowedByUnit->name ?? 'Unit' }}
+                                    </span>
+                                @else
+                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        Tersedia
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="py-4 px-4 whitespace-nowrap">
+                                <select wire:change="updateCondition({{ $asset->id }}, $event.target.value)"
+                                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold border outline-hidden cursor-pointer {{ ($asset->condition ?? 'baik') === 'rusak' ? 'bg-rose-50 text-rose-800 border-rose-300' : (($asset->condition ?? 'baik') === 'perbaikan' ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-emerald-50 text-emerald-800 border-emerald-200') }}">
+                                    <option value="baik" {{ ($asset->condition ?? 'baik') === 'baik' ? 'selected' : '' }}>Baik</option>
+                                    <option value="perbaikan" {{ ($asset->condition ?? 'baik') === 'perbaikan' ? 'selected' : '' }}>Perbaikan</option>
+                                    <option value="rusak" {{ ($asset->condition ?? 'baik') === 'rusak' ? 'selected' : '' }}>Rusak</option>
+                                </select>
+                            </td>
                             <td class="py-4 px-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-2">
                                     <button type="button" wire:click="openEditModal({{ $asset->id }})"
@@ -91,7 +123,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-16 text-center text-sm text-slate-400">
+                            <td colspan="11" class="py-16 text-center text-sm text-slate-400">
                                 Belum ada data aset inventaris ASPAK yang tersimpan.
                             </td>
                         </tr>
@@ -191,6 +223,16 @@
                         </div>
                     </div>
 
+                    <div>
+                        <label class="block font-bold text-xs text-slate-700 uppercase tracking-wider mb-1.5">Kondisi Fisik Alat</label>
+                        <select wire:model="condition"
+                            class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-sm bg-white font-semibold focus:border-emerald-500 outline-hidden">
+                            <option value="baik">Baik (Siap Dipinjam / Pakai)</option>
+                            <option value="perbaikan">Dalam Perbaikan</option>
+                            <option value="rusak">Rusak</option>
+                        </select>
+                    </div>
+
                     <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
                         <button type="button" wire:click="closeFormModal"
                             class="px-5 py-2.5 min-h-[48px] border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-semibold text-sm transition">
@@ -199,6 +241,58 @@
                         <button type="submit"
                             class="px-6 py-2.5 min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 text-sm transition">
                             Simpan Data ASPAK
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+
+    <!-- Import CSV Aset ASPAK Modal -->
+    @if($showImportModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+                <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-lg">Import CSV Inventaris ASPAK RS</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Unggah daftar alat medis & pinjaman asli rumah sakit (.csv)</p>
+                    </div>
+                    <button type="button" wire:click="closeImportModal" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form wire:submit="importCsv" class="p-6 space-y-5">
+                    <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 space-y-1.5">
+                        <p class="font-bold">Format Kolom CSV ASPAK:</p>
+                        <p class="font-mono text-[11px] bg-white/80 px-2 py-1 rounded border border-blue-100">no_urut, nama_alat, no_inventaris, no_seri, merk, model, tahun_pengadaan, distributor, izin_edar_kemenkes, kondisi</p>
+                        <p>Data dicocokkan berdasarkan <strong>no_inventaris</strong>. Alat yang cocok akan diperbarui tanpa mengganggu status peminjaman aktif.</p>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-xs text-slate-700 uppercase tracking-wider mb-1.5">Pilih File CSV</label>
+                        <input type="file" wire:model="csvFile" accept=".csv,.txt"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                        <div wire:loading wire:target="csvFile" class="text-xs text-blue-600 mt-1.5 font-semibold">Mengunggah file CSV...</div>
+                        @error('csvFile') <span class="text-rose-500 mt-1 block font-semibold text-xs">{{ $message }}</span> @enderror
+                    </div>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer">
+                        <input type="checkbox" wire:model="replaceExisting" class="mt-0.5 rounded border-amber-400 text-amber-600 focus:ring-amber-500">
+                        <span class="text-xs text-amber-900">
+                            <span class="font-bold block">Ganti seluruh data aset sebelumnya</span>
+                            Aset lama yang tidak tercantum di CSV akan dihapus otomatis (aset yang sedang dipinjam tidak ikut terhapus).
+                        </span>
+                    </label>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                        <button type="button" wire:click="closeImportModal"
+                            class="px-5 py-2.5 min-h-[46px] border border-slate-300 text-slate-700 rounded-xl hover:bg-slate-50 font-semibold text-sm transition cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="importCsv,csvFile"
+                            class="px-6 py-2.5 min-h-[46px] bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-bold rounded-xl shadow-md shadow-blue-600/20 text-sm transition cursor-pointer">
+                            Import Data Sekarang
                         </button>
                     </div>
                 </form>

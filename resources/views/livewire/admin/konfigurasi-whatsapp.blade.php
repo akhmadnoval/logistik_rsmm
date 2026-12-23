@@ -2,20 +2,10 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-3">
-                <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Pengaturan Template Pesan WhatsApp</h1>
-            </div>
-            <p class="text-sm text-slate-500 mt-1">
-                Kustomisasi format teks notifikasi pesanan "Siap Diambil" yang dikirimkan ke pemohon melalui tautan langsung (<span class="font-mono text-emerald-700 font-semibold">wa.me/</span>).
+            <h1 class="text-xl font-bold text-slate-900 tracking-tight">Template Pesan WhatsApp</h1>
+            <p class="text-sm text-slate-500 mt-0.5">
+                Format teks notifikasi pesanan siap diambil melalui tautan <span class="font-mono text-emerald-700 font-semibold">wa.me/</span>.
             </p>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Metode: Tautan Langsung wa.me</span>
-            </span>
         </div>
     </div>
 
@@ -98,7 +88,7 @@
                     <!-- SLA Setting -->
                     <div class="pt-4 border-t border-slate-100">
                         <label class="block font-bold text-xs text-slate-700 uppercase tracking-wider mb-1.5">
-                            Target Batas Waktu SLA Penyiapan Barang (Menit) <span class="text-rose-500">*</span>
+                            Target Batas Waktu Penyiapan Barang (Menit) <span class="text-rose-500">*</span>
                         </label>
                         <div class="flex items-center gap-3">
                             <input type="number" min="1" max="120" wire:model="sla_minutes"
@@ -130,7 +120,7 @@
         <!-- ═══════════════════════════════════════════════════════════════ -->
         <div class="lg:col-span-5 space-y-6">
             <!-- Simulated WhatsApp Phone Card -->
-            <div class="bg-white rounded-3xl border border-slate-300 shadow-xl overflow-hidden max-w-sm mx-auto w-full">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden max-w-sm mx-auto w-full">
                 <!-- Phone Top Status Bar -->
                 <div class="bg-[#075E54] text-white px-4 py-2 text-[11px] font-semibold flex items-center justify-between">
                     <span>10:45</span>
@@ -145,9 +135,7 @@
                 <div class="bg-[#075E54] text-white px-3.5 py-3 flex items-center justify-between border-b border-[#054c44]">
                     <div class="flex items-center gap-2.5">
                         <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-black text-sm flex items-center justify-center border border-white/30 shrink-0">
-                            M
-                        </div>
+                        <img src="{{ asset('images/logo-rsmm.png') }}" alt="Logo RSMM" class="w-9 h-9 rounded-full object-contain shrink-0">
                         <div class="truncate">
                             <p class="text-xs font-bold leading-tight truncate">Logistik RSMM Mardhatillah</p>
                             <p class="text-[10px] text-emerald-200">online &bull; akun resmi rumah sakit</p>

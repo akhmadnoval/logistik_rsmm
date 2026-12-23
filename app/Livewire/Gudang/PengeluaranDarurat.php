@@ -36,7 +36,7 @@ class PengeluaranDarurat extends Component
             'item_id.required' => 'Barang wajib dipilih.',
             'qty.min' => 'Jumlah minimal 1.',
             'taker_name.required' => 'Nama pengambil barang wajib diisi.',
-            'reason.required' => 'Alasan keperluan darurat / CITO wajib diisi.',
+            'reason.required' => 'Alasan keperluan barang darurat wajib diisi.',
         ]);
 
         $item = Item::findOrFail($this->item_id);
@@ -58,7 +58,7 @@ class PengeluaranDarurat extends Component
                 'qty' => $this->qty,
                 'unit_id' => $this->unit_id,
                 'request_id' => null,
-                'reference' => "CITO/Walk-In: {$this->reason} (Pengambil: {$this->taker_name})",
+                'reference' => "Barang Darurat: {$this->reason} (Pengambil: {$this->taker_name})",
                 'created_by' => auth()->id(),
                 'created_at' => now(),
             ]);
@@ -89,6 +89,6 @@ class PengeluaranDarurat extends Component
             'items' => $items,
             'selectedItem' => $selectedItem,
             'recentMovements' => $recentMovements,
-        ])->layout('layouts.app', ['title' => 'Pengeluaran Darurat (CITO)']);
+        ])->layout('layouts.app', ['title' => 'Pengeluaran Barang Darurat']);
     }
 }

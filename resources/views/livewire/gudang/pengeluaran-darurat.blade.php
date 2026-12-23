@@ -4,7 +4,7 @@
         <div>
             <div class="flex items-center gap-3">
                 <span class="w-3.5 h-3.5 rounded-full bg-amber-500 shadow-xs shadow-amber-500/50"></span>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Pengeluaran Barang Darurat (Walk-In / CITO)</h1>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Pengeluaran Barang Darurat</h1>
             </div>
             <p class="text-sm text-slate-500 mt-1">Pencatatan langsung pengeluaran barang mendesak di loket gudang tanpa tiket awal.</p>
         </div>
@@ -239,7 +239,7 @@
                 <!-- Alasan Keperluan Darurat -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                        Alasan Keperluan Darurat / CITO <span class="text-rose-500">*</span>
+                        Alasan Keperluan Barang Darurat <span class="text-rose-500">*</span>
                     </label>
                     <textarea wire:model="reason" rows="2"
                         class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-hidden transition"

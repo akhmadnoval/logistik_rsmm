@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'unit_of_measure', 'stock', 'min_stock', 'batch_no', 'expired_at', 'available_days', 'is_active'])]
+#[Fillable(['category_id', 'name', 'unit_of_measure', 'stock', 'min_stock', 'batch_no', 'expired_at', 'available_days', 'is_active', 'condition'])]
 class Item extends Model
 {
     /**
@@ -24,6 +24,22 @@ class Item extends Model
             'min_stock' => 'integer',
             'expired_at' => 'date',
         ];
+    }
+
+    /**
+     * Check if item is damaged or under repair.
+     */
+    public function isDamaged(): bool
+    {
+        return in_array($this->condition ?? 'baik', ['rusak', 'perbaikan'], true);
+    }
+
+    /**
+     * Check if item has available stock and good condition.
+     */
+    public function isAvailableToRequest(): bool
+    {
+        return $this->is_active && $this->stock > 0 && ! $this->isDamaged();
     }
 
     /**

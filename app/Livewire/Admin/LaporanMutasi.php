@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\AssetLoan;
 use App\Models\ItemCategory;
 use App\Models\StockMovement;
 use App\Models\Unit;
@@ -12,6 +13,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class LaporanMutasi extends Component
 {
     use WithPagination;
+
+    // Active Report Tab: 'mutasi' or 'peminjaman'
+    public string $reportTab = 'mutasi';
 
     // Period Mode: 'harian', 'bulanan', 'kustom'
     public string $periodMode = 'harian';
@@ -27,6 +31,8 @@ class LaporanMutasi extends Component
     // Other filters
     public string $typeFilter = ''; // 'in', 'out', 'walk_in', or ''
 
+    public string $loanStatusFilter = ''; // 'diajukan', 'dipinjam', 'dikembalikan', 'ditolak', or ''
+
     public string $categoryFilter = '';
 
     public string $unitFilter = '';
@@ -39,6 +45,12 @@ class LaporanMutasi extends Component
         $this->selectedMonth = now()->format('Y-m');
         $this->startDate = now()->startOfMonth()->toDateString();
         $this->endDate = now()->toDateString();
+    }
+
+    public function setReportTab(string $tab): void
+    {
+        $this->reportTab = in_array($tab, ['mutasi', 'peminjaman'], true) ? $tab : 'mutasi';
+        $this->resetPage();
     }
 
     public function setPeriodMode(string $mode): void
@@ -72,6 +84,11 @@ class LaporanMutasi extends Component
         $this->resetPage();
     }
 
+    public function updatingLoanStatusFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function updatingCategoryFilter(): void
     {
         $this->resetPage();
@@ -88,10 +105,14 @@ class LaporanMutasi extends Component
     }
 
     /**
-     * Export movements to CSV file directly
+     * Export current report tab (mutasi or peminjaman) to CSV file directly.
      */
     public function exportCsv(): StreamedResponse
     {
+        if ($this->reportTab === 'peminjaman') {
+            return $this->exportLoansCsv();
+        }
+
         $movements = $this->buildQuery()->get();
         $filename = 'Laporan_Mutasi_'.ucfirst($this->periodMode).'_RSMM_'.now()->format('Ymd_His').'.csv';
 
@@ -117,7 +138,9 @@ class LaporanMutasi extends Component
                 $typeLabel = match ($m->type) {
                     'in' => 'Barang Masuk',
                     'out' => 'Pengeluaran Permintaan',
-                    'walk_in' => 'Pengeluaran CITO/Walk-In',
+                    'walk_in' => 'Pengeluaran Barang Darurat',
+                    'opname' => 'Stock Opname',
+                    'retur' => 'Retur Barang',
                     default => $m->type,
                 };
 
@@ -127,7 +150,7 @@ class LaporanMutasi extends Component
                     $m->item->name ?? '-',
                     $m->item->category->name ?? '-',
                     $typeLabel,
-                    ($m->type === 'in' ? '+' : '-').$m->qty,
+                    (in_array($m->type, ['in', 'retur']) ? '+' : '-').$m->qty,
                     $m->item->unit_of_measure ?? 'pcs',
                     $m->unit->name ?? 'Gudang Logistik',
                     $m->reference ?? '-',
@@ -141,11 +164,66 @@ class LaporanMutasi extends Component
         ]);
     }
 
-    private function buildQuery()
+    private function exportLoansCsv(): StreamedResponse
     {
-        $query = StockMovement::with(['item.category', 'unit', 'createdBy'])
-            ->latest('id');
+        $loans = $this->buildLoanQuery()->get();
+        $filename = 'Laporan_Peminjaman_Alat_'.ucfirst($this->periodMode).'_RSMM_'.now()->format('Ymd_His').'.csv';
 
+        return response()->streamDownload(function () use ($loans) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            fputcsv($handle, [
+                'No',
+                'No. Peminjaman',
+                'Tanggal Pengajuan',
+                'Nama Alat',
+                'No. Inventaris',
+                'Unit Peminjam',
+                'Peminjam',
+                'Keperluan',
+                'Status',
+                'Tgl Dipinjam',
+                'Tgl Kembali',
+                'Kondisi Kembali',
+                'Petugas Gudang',
+            ]);
+
+            $no = 1;
+            foreach ($loans as $loan) {
+                $statusLabel = match ($loan->status) {
+                    'diajukan' => 'Menunggu Persetujuan',
+                    'dipinjam' => 'Sedang Dipinjam',
+                    'dikembalikan' => 'Dikembalikan',
+                    'ditolak' => 'Ditolak',
+                    default => $loan->status,
+                };
+
+                fputcsv($handle, [
+                    $no++,
+                    $loan->loan_no,
+                    $loan->created_at->format('d/m/Y H:i:s'),
+                    $loan->asset->name ?? '-',
+                    $loan->asset->inventory_no ?? '-',
+                    $loan->unit->name ?? '-',
+                    $loan->borrower_name,
+                    $loan->purpose ?: '-',
+                    $statusLabel,
+                    $loan->borrowed_at ? $loan->borrowed_at->format('d/m/Y H:i') : '-',
+                    $loan->returned_at ? $loan->returned_at->format('d/m/Y H:i') : '-',
+                    $loan->condition_on_return ?: '-',
+                    $loan->handler->name ?? '-',
+                ]);
+            }
+
+            fclose($handle);
+        }, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    private function applyPeriodFilter($query)
+    {
         if ($this->periodMode === 'harian') {
             $query->whereDate('created_at', $this->specificDate ?: now()->toDateString());
         } elseif ($this->periodMode === 'bulanan') {
@@ -160,6 +238,16 @@ class LaporanMutasi extends Component
                 $query->whereDate('created_at', '<=', $this->endDate);
             }
         }
+
+        return $query;
+    }
+
+    private function buildQuery()
+    {
+        $query = StockMovement::with(['item.category', 'unit', 'createdBy'])
+            ->latest('id');
+
+        $this->applyPeriodFilter($query);
 
         if (! empty($this->typeFilter)) {
             $query->where('type', $this->typeFilter);
@@ -184,19 +272,52 @@ class LaporanMutasi extends Component
         return $query;
     }
 
+    private function buildLoanQuery()
+    {
+        $query = AssetLoan::with(['asset', 'unit', 'handler'])
+            ->latest('id');
+
+        $this->applyPeriodFilter($query);
+
+        if (! empty($this->loanStatusFilter)) {
+            $query->where('status', $this->loanStatusFilter);
+        }
+
+        if (! empty($this->unitFilter)) {
+            $query->where('unit_id', $this->unitFilter);
+        }
+
+        if (! empty($this->search)) {
+            $term = '%'.trim($this->search).'%';
+            $query->where(function ($q) use ($term) {
+                $q->where('loan_no', 'like', $term)
+                    ->orWhere('borrower_name', 'like', $term)
+                    ->orWhere('purpose', 'like', $term)
+                    ->orWhereHas('asset', fn ($aq) => $aq->where('name', 'like', $term)->orWhere('inventory_no', 'like', $term));
+            });
+        }
+
+        return $query;
+    }
+
     public function render()
     {
-        $movements = $this->buildQuery()->paginate(20);
+        $categories = ItemCategory::orderBy('name')->get();
+        $units = Unit::where('is_active', true)->orderBy('name')->get();
 
-        // Summary counters
+        $movements = $this->buildQuery()->paginate(20);
         $summaryQuery = $this->buildQuery();
         $totalIn = (clone $summaryQuery)->where('type', 'in')->sum('qty');
         $totalOut = (clone $summaryQuery)->where('type', 'out')->sum('qty');
         $totalWalkIn = (clone $summaryQuery)->where('type', 'walk_in')->sum('qty');
+        $allMovements = $this->reportTab === 'mutasi' ? (clone $this->buildQuery())->get() : collect();
 
-        $categories = ItemCategory::orderBy('name')->get();
-        $units = Unit::where('is_active', true)->orderBy('name')->get();
-        $allMovements = (clone $this->buildQuery())->get();
+        $loans = $this->buildLoanQuery()->paginate(20);
+        $loanSummaryQuery = $this->buildLoanQuery();
+        $totalLoansRequested = (clone $loanSummaryQuery)->where('status', 'diajukan')->count();
+        $totalLoansBorrowed = (clone $loanSummaryQuery)->where('status', 'dipinjam')->count();
+        $totalLoansReturned = (clone $loanSummaryQuery)->where('status', 'dikembalikan')->count();
+        $allLoans = $this->reportTab === 'peminjaman' ? (clone $this->buildLoanQuery())->get() : collect();
 
         return view('livewire.admin.laporan-mutasi', [
             'movements' => $movements,
@@ -204,8 +325,13 @@ class LaporanMutasi extends Component
             'totalIn' => $totalIn,
             'totalOut' => $totalOut,
             'totalWalkIn' => $totalWalkIn,
+            'loans' => $loans,
+            'allLoans' => $allLoans,
+            'totalLoansRequested' => $totalLoansRequested,
+            'totalLoansBorrowed' => $totalLoansBorrowed,
+            'totalLoansReturned' => $totalLoansReturned,
             'categories' => $categories,
             'units' => $units,
-        ])->layout('layouts.app', ['title' => 'Laporan Mutasi Stok']);
+        ])->layout('layouts.app', ['title' => 'Laporan Mutasi & Peminjaman']);
     }
 }

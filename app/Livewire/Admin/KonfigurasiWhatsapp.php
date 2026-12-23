@@ -46,14 +46,14 @@ class KonfigurasiWhatsapp extends Component
             'sla_minutes' => 'required|integer|min:1|max:120',
         ], [
             'wa_message_template.required' => 'Template teks pesan WhatsApp tidak boleh kosong.',
-            'sla_minutes.required' => 'Target batas waktu SLA penyiapan wajib diisi.',
-            'sla_minutes.integer' => 'SLA harus berupa angka menit bulat.',
+            'sla_minutes.required' => 'Target batas waktu penyiapan wajib diisi.',
+            'sla_minutes.integer' => 'Target batas waktu harus berupa angka menit bulat.',
         ]);
 
         Setting::setValue('wa_message_template', $this->wa_message_template);
         Setting::setValue('sla_minutes', $this->sla_minutes);
 
-        session()->flash('success', 'Template pesan WhatsApp dan target SLA berhasil disimpan.');
+        session()->flash('success', 'Template pesan WhatsApp dan target waktu penyiapan berhasil disimpan.');
     }
 
     /**

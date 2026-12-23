@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['request_id', 'item_id', 'qty', 'qty_fulfilled'])]
+#[Fillable(['request_id', 'item_id', 'custom_item_name', 'custom_unit', 'custom_notes', 'qty', 'qty_fulfilled'])]
 class RequestItem extends Model
 {
     /**
@@ -20,6 +20,38 @@ class RequestItem extends Model
             'qty' => 'integer',
             'qty_fulfilled' => 'integer',
         ];
+    }
+
+    /**
+     * Check if this row is a custom/non-catalog item request.
+     */
+    public function isCustom(): bool
+    {
+        return empty($this->item_id) && ! empty($this->custom_item_name);
+    }
+
+    /**
+     * Get display name (catalog or custom).
+     */
+    public function displayName(): string
+    {
+        return $this->item->name ?? $this->custom_item_name ?? '-';
+    }
+
+    /**
+     * Get unit of measure (catalog or custom).
+     */
+    public function displayUnit(): string
+    {
+        return $this->item->unit_of_measure ?? $this->custom_unit ?? 'pcs';
+    }
+
+    /**
+     * Get category label (catalog or custom).
+     */
+    public function displayCategory(): string
+    {
+        return $this->item?->category?->name ?? ($this->isCustom() ? 'Non-Katalog / Usulan' : 'Logistik');
     }
 
     /**

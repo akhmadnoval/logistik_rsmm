@@ -175,34 +175,32 @@ class LiveQueue extends Component
 
             // Deduct stock for each line item based on actual fulfillment
             foreach ($request->items as $reqItem) {
-                if ($reqItem->item) {
+                $qtyToGive = isset($this->fulfillmentQuantities[$reqItem->id])
+                    ? max(0, (int) $this->fulfillmentQuantities[$reqItem->id])
+                    : $reqItem->qty;
+
+                // Update fulfilled quantity (both catalog and non-catalog items)
+                $reqItem->update(['qty_fulfilled' => $qtyToGive]);
+
+                if ($reqItem->item && $qtyToGive > 0) {
                     $item = $reqItem->item;
-                    $qtyToGive = isset($this->fulfillmentQuantities[$reqItem->id])
-                        ? max(0, (int) $this->fulfillmentQuantities[$reqItem->id])
-                        : $reqItem->qty;
+                    $item->decrement('stock', $qtyToGive);
 
-                    // Update fulfilled quantity
-                    $reqItem->update(['qty_fulfilled' => $qtyToGive]);
-
-                    if ($qtyToGive > 0) {
-                        $item->decrement('stock', $qtyToGive);
-
-                        $refNote = "Serah Terima Tiket {$request->ticket_no}";
-                        if ($qtyToGive < $reqItem->qty) {
-                            $refNote .= " (Realisasi Sebagian: {$qtyToGive}/{$reqItem->qty} {$item->unit_of_measure})";
-                        }
-
-                        StockMovement::create([
-                            'item_id' => $item->id,
-                            'type' => 'out',
-                            'qty' => $qtyToGive,
-                            'unit_id' => $request->unit_id,
-                            'request_id' => $request->id,
-                            'reference' => $refNote,
-                            'created_by' => auth()->id(),
-                            'created_at' => now(),
-                        ]);
+                    $refNote = "Serah Terima Tiket {$request->ticket_no}";
+                    if ($qtyToGive < $reqItem->qty) {
+                        $refNote .= " (Realisasi Sebagian: {$qtyToGive}/{$reqItem->qty} {$item->unit_of_measure})";
                     }
+
+                    StockMovement::create([
+                        'item_id' => $item->id,
+                        'type' => 'out',
+                        'qty' => $qtyToGive,
+                        'unit_id' => $request->unit_id,
+                        'request_id' => $request->id,
+                        'reference' => $refNote,
+                        'created_by' => auth()->id(),
+                        'created_at' => now(),
+                    ]);
                 }
             }
         });

@@ -28,7 +28,7 @@
                 <span class="w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
                 <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Antrean Permintaan Gudang</h1>
             </div>
-            <p class="text-sm text-slate-500 mt-1">Daftar pemrosesan barang, pemantauan SLA, dan serah terima unit secara real-time.</p>
+            <p class="text-sm text-slate-500 mt-1">Daftar pemrosesan barang, pemantauan batas waktu penyiapan, dan serah terima unit secara real-time.</p>
         </div>
 
         <div class="flex items-center gap-3">
@@ -53,66 +53,61 @@
             <a href="{{ route('gudang.walk-in') }}" 
                 class="inline-flex items-center gap-2 px-5 py-2.5 min-h-[46px] bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold shadow-md shadow-amber-500/20 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                <span>Permintaan Darurat (CITO)</span>
+                <span>Input Barang Darurat</span>
             </a>
         </div>
     </div>
 
     <!-- Alert Tiket Baru Masuk -->
     @if($hasNewTicketAlert)
-        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center justify-between text-sm text-emerald-800 shadow-xs">
-            <div class="flex items-center gap-3">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-ping"></span>
-                <span class="font-bold">Ada permintaan baru</span>
-                <span class="text-emerald-700">yang baru saja masuk ke antrean gudang.</span>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-sm text-emerald-800">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span class="font-semibold">Ada permintaan baru</span>
+                <span class="text-emerald-700">yang masuk ke antrean gudang.</span>
             </div>
-            <button type="button" wire:click="dismissNewTicketAlert" class="font-semibold text-emerald-700 hover:text-emerald-900 text-sm px-2 py-1 rounded-lg">
-                ✕ Tutup
+            <button type="button" wire:click="dismissNewTicketAlert" class="font-medium text-emerald-700 hover:text-emerald-900 text-xs px-2 py-1 rounded-md">
+                Tutup
             </button>
         </div>
     @endif
 
     <!-- Quick Stats Summary Strip -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <button type="button" wire:click="$set('statusFilter', 'aktif')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'aktif' ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/30' : 'bg-white text-slate-800 border-slate-200/90 hover:bg-slate-50' }}">
-            <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'aktif' ? 'text-emerald-100' : 'text-slate-400' }} block">Total Aktif</span>
-            <span class="text-3xl font-black block mt-2">{{ $counts['aktif'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'aktif' ? 'bg-slate-800 text-white border-slate-800' : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'aktif' ? 'text-slate-300' : 'text-slate-500' }} block">Total Aktif</span>
+            <span class="text-2xl font-bold block mt-1.5">{{ $counts['aktif'] }}</span>
         </button>
 
         <button type="button" wire:click="$set('statusFilter', 'diajukan')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'diajukan' ? 'bg-amber-500 text-white border-amber-500 shadow-md ring-2 ring-amber-500/30' : 'bg-white text-slate-800 border-amber-200/80 bg-amber-50/20 hover:bg-amber-50/50' }}">
-            <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'diajukan' ? 'text-amber-100' : 'text-amber-700' }} block">Menunggu</span>
-            <span class="text-3xl font-black block mt-2 text-inherit">{{ $counts['diajukan'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'diajukan' ? 'bg-amber-600 text-white border-amber-600' : 'bg-amber-50/70 text-amber-900 border-amber-200 hover:bg-amber-100/70' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'diajukan' ? 'text-amber-100' : 'text-amber-800' }} block">Menunggu</span>
+            <span class="text-2xl font-bold block mt-1.5 text-inherit">{{ $counts['diajukan'] }}</span>
         </button>
 
         <button type="button" wire:click="$set('statusFilter', 'diproses')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'diproses' ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-500/30' : 'bg-white text-slate-800 border-blue-200/80 bg-blue-50/20 hover:bg-blue-50/50' }}">
-            <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'diproses' ? 'text-blue-100' : 'text-blue-700' }} block">Diproses</span>
-            <span class="text-3xl font-black block mt-2 text-inherit">{{ $counts['diproses'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'diproses' ? 'bg-blue-700 text-white border-blue-700' : 'bg-blue-50/70 text-blue-900 border-blue-200 hover:bg-blue-100/70' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'diproses' ? 'text-blue-100' : 'text-blue-800' }} block">Diproses</span>
+            <span class="text-2xl font-bold block mt-1.5 text-inherit">{{ $counts['diproses'] }}</span>
         </button>
 
         <button type="button" wire:click="$set('statusFilter', 'siap_diambil')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'siap_diambil' ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/30' : 'bg-white text-slate-800 border-emerald-200/80 bg-emerald-50/20 hover:bg-emerald-50/50' }}">
-            <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'siap_diambil' ? 'text-emerald-100' : 'text-emerald-700' }} block">Siap Diambil</span>
-            <span class="text-3xl font-black block mt-2 text-inherit">{{ $counts['siap_diambil'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'siap_diambil' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-emerald-50/70 text-emerald-900 border-emerald-200 hover:bg-emerald-100/70' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'siap_diambil' ? 'text-emerald-100' : 'text-emerald-800' }} block">Siap Diambil</span>
+            <span class="text-2xl font-bold block mt-1.5 text-inherit">{{ $counts['siap_diambil'] }}</span>
         </button>
 
         <button type="button" wire:click="$set('statusFilter', 'cito')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'cito' ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/30' : 'bg-white text-slate-800 border-rose-300/80 bg-rose-50/30 hover:bg-rose-50/60' }}">
-            <div class="flex items-center justify-between">
-                <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'cito' ? 'text-rose-100' : 'text-rose-700' }}">CITO</span>
-                @if($counts['cito'] > 0)
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
-                @endif
-            </div>
-            <span class="text-3xl font-black block mt-2 text-inherit">{{ $counts['cito'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'cito' ? 'bg-rose-600 text-white border-rose-600' : 'bg-rose-50/70 text-rose-900 border-rose-200 hover:bg-rose-100/70' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'cito' ? 'text-rose-100' : 'text-rose-800' }} block">Barang Darurat</span>
+            <span class="text-2xl font-bold block mt-1.5 text-inherit">{{ $counts['cito'] }}</span>
         </button>
 
         <button type="button" wire:click="$set('statusFilter', 'sla_exceeded')" 
-            class="p-4 rounded-2xl min-h-[110px] text-left border transition shadow-xs {{ $statusFilter === 'sla_exceeded' ? 'bg-rose-700 text-white border-rose-700 shadow-md ring-2 ring-rose-700/30' : 'bg-white text-slate-800 border-slate-200/90 hover:bg-slate-50' }}">
-            <span class="text-xs uppercase font-bold tracking-wider {{ $statusFilter === 'sla_exceeded' ? 'text-rose-100' : 'text-rose-700' }} block">Lewat SLA</span>
-            <span class="text-3xl font-black block mt-2 {{ $counts['sla_exceeded'] > 0 && $statusFilter !== 'sla_exceeded' ? 'text-rose-600' : 'text-inherit' }}">{{ $counts['sla_exceeded'] }}</span>
+            class="p-4 rounded-xl text-left border transition cursor-pointer {{ $statusFilter === 'sla_exceeded' ? 'bg-rose-700 text-white border-rose-700' : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-rose-50/60' }}">
+            <span class="text-xs uppercase font-semibold tracking-wider {{ $statusFilter === 'sla_exceeded' ? 'text-rose-100' : 'text-rose-700' }} block">Lewat Batas Waktu</span>
+            <span class="text-2xl font-bold block mt-1.5 {{ $counts['sla_exceeded'] > 0 && $statusFilter !== 'sla_exceeded' ? 'text-rose-600' : 'text-inherit' }}">{{ $counts['sla_exceeded'] }}</span>
         </button>
     </div>
 
@@ -138,11 +133,11 @@
             </button>
             <button wire:click="$set('statusFilter', 'cito')" 
                 class="px-4 py-2.5 text-sm font-bold rounded-xl min-h-[44px] transition shrink-0 {{ $statusFilter === 'cito' ? 'bg-rose-600 text-white shadow-xs' : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200' }}">
-                CITO ({{ $counts['cito'] }})
+                Barang Darurat ({{ $counts['cito'] }})
             </button>
             <button wire:click="$set('statusFilter', 'sla_exceeded')" 
                 class="px-4 py-2.5 text-sm font-bold rounded-xl min-h-[44px] transition shrink-0 {{ $statusFilter === 'sla_exceeded' ? 'bg-rose-700 text-white shadow-xs' : 'bg-slate-100 text-rose-700 hover:bg-slate-200' }}">
-                Lewat SLA ({{ $counts['sla_exceeded'] }})
+                Lewat Batas Waktu ({{ $counts['sla_exceeded'] }})
             </button>
             <button wire:click="$set('statusFilter', 'selesai')" 
                 class="px-4 py-2.5 text-sm font-bold rounded-xl min-h-[44px] transition shrink-0 {{ $statusFilter === 'selesai' ? 'bg-slate-800 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
@@ -179,8 +174,8 @@
                         </div>
                         <div class="flex flex-col items-end gap-1.5">
                             @if($req->is_cito)
-                                <span class="px-3 py-1 text-xs font-black rounded-lg bg-rose-100 text-rose-700 uppercase border border-rose-300 animate-pulse">
-                                    🚨 DARURAT CITO
+                                <span class="px-2.5 py-0.5 text-xs font-bold rounded-md bg-rose-50 text-rose-700 uppercase border border-rose-200">
+                                    BARANG DARURAT
                                 </span>
                             @endif
                             @if($req->is_off_schedule)
@@ -226,8 +221,13 @@
                         <ul class="space-y-1.5">
                             @foreach($req->items->take(3) as $item)
                                 <li class="flex items-center justify-between text-slate-700">
-                                    <span class="truncate max-w-[200px] font-medium">{{ $item->item->name ?? '-' }}</span>
-                                    <span class="font-bold text-slate-900 shrink-0">{{ $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }}</span>
+                                    <span class="truncate max-w-[200px] font-medium">
+                                        {{ $item->displayName() }}
+                                        @if($item->isCustom())
+                                            <span class="text-[10px] font-bold text-amber-700">(Non-Katalog)</span>
+                                        @endif
+                                    </span>
+                                    <span class="font-bold text-slate-900 shrink-0">{{ $item->qty }} {{ $item->displayUnit() }}</span>
                                 </li>
                             @endforeach
                             @if($req->items->count() > 3)
@@ -251,7 +251,7 @@
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 {{ $slaExceeded ? 'animate-bounce text-rose-600' : 'text-amber-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     <span class="font-bold text-xs {{ $slaExceeded ? 'text-rose-700' : 'text-slate-600' }}">
-                                        {{ $slaExceeded ? 'SLA 10 Menit Terlampaui!' : 'Target SLA 10 Menit' }}
+                                        {{ $slaExceeded ? 'Batas Waktu 10 Menit Terlampaui!' : 'Target Penyiapan 10 Menit' }}
                                     </span>
                                 </div>
                                 <span class="font-mono font-bold text-xs {{ $slaExceeded ? 'text-rose-700 font-black' : 'text-slate-800' }}">
@@ -382,7 +382,7 @@
                 <!-- CITO Justification -->
                 @if($selectedRequest->is_cito)
                     <div class="p-4 rounded-xl bg-rose-50 border border-rose-300 text-sm text-rose-800">
-                        <p class="font-black uppercase tracking-wider text-xs text-rose-700 mb-1">🚨 Keterangan Darurat CITO</p>
+                        <p class="font-bold uppercase tracking-wider text-xs text-rose-700 mb-1">Keterangan Barang Darurat</p>
                         <p><strong>Alasan:</strong> {{ $selectedRequest->cito_reason ?: 'Tidak disebutkan' }}</p>
                         <p class="mt-1"><strong>Disetujui oleh Kepala Ruangan (Karu):</strong> {{ $selectedRequest->approved_by_karu ?: '-' }}</p>
                     </div>
@@ -418,13 +418,19 @@
                             <tbody class="divide-y divide-slate-100">
                                 @foreach($selectedRequest->items as $item)
                                     @php
+                                        $isCustom = $item->isCustom();
                                         $currentStock = $item->item->stock ?? 0;
                                         $fulfillQty = (int) ($fulfillmentQuantities[$item->id] ?? $item->qty);
-                                        $isStockInsufficient = $fulfillQty > $currentStock;
+                                        $isStockInsufficient = ! $isCustom && $fulfillQty > $currentStock;
                                     @endphp
                                     <tr class="text-slate-700 hover:bg-slate-50/50 {{ $isStockInsufficient && $selectedRequest->status !== 'selesai' ? 'bg-rose-50/50' : '' }}">
                                         <td class="py-3.5 px-4">
-                                            <p class="font-bold text-slate-900">{{ $item->item->name ?? '-' }}</p>
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <p class="font-bold text-slate-900">{{ $item->displayName() }}</p>
+                                                @if($isCustom)
+                                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 border border-amber-300">Non-Katalog</span>
+                                                @endif
+                                            </div>
                                             @if($item->item && $item->item->batch_no)
                                                 <p class="text-[11px] text-slate-500 font-mono mt-0.5">
                                                     Batch: {{ $item->item->batch_no }}
@@ -432,19 +438,27 @@
                                                         &bull; Exp: {{ $item->item->expired_at->format('d/m/Y') }}
                                                     @endif
                                                 </p>
+                                            @elseif($isCustom && $item->custom_notes)
+                                                <p class="text-[11px] text-slate-500 mt-0.5">Ket: {{ $item->custom_notes }}</p>
                                             @endif
                                         </td>
-                                        <td class="py-3.5 px-4 text-slate-500">{{ $item->item->category->name ?? '-' }}</td>
-                                        <td class="py-3.5 px-4 text-right font-black text-slate-900">{{ $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }}</td>
+                                        <td class="py-3.5 px-4 text-slate-500">{{ $item->displayCategory() }}</td>
+                                        <td class="py-3.5 px-4 text-right font-black text-slate-900">{{ $item->qty }} {{ $item->displayUnit() }}</td>
                                         <td class="py-3.5 px-4 text-right">
-                                            <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-bold {{ $currentStock <= ($item->item->min_stock ?? 0) ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800' }}">
-                                                {{ $currentStock }} {{ $item->item->unit_of_measure ?? 'pcs' }}
-                                            </span>
+                                            @if($isCustom)
+                                                <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                    Usulan Baru
+                                                </span>
+                                            @else
+                                                <span class="inline-flex px-2.5 py-1 rounded-md text-xs font-bold {{ $currentStock <= ($item->item->min_stock ?? 0) ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800' }}">
+                                                    {{ $currentStock }} {{ $item->displayUnit() }}
+                                                </span>
+                                            @endif
                                         </td>
                                         <td class="py-3.5 px-4 text-center">
                                             @if($selectedRequest->status === 'selesai')
                                                 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-md text-xs font-black bg-slate-100 text-slate-800 border border-slate-300">
-                                                    ✓ {{ $item->qty_fulfilled ?? $item->qty }} {{ $item->item->unit_of_measure ?? 'pcs' }}
+                                                    ✓ {{ $item->qty_fulfilled ?? $item->qty }} {{ $item->displayUnit() }}
                                                 </span>
                                             @else
                                                 <div class="inline-flex flex-col items-center">

@@ -42,6 +42,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'unit' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

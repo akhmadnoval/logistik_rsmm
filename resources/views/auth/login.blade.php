@@ -2,35 +2,36 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>Login Petugas - Logistik RSMM</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-rsmm.png') }}">
 
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet" />
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="h-full flex items-center justify-center p-4 bg-linear-to-br from-emerald-50 via-slate-50 to-slate-100 font-sans antialiased text-slate-800">
-    <div class="w-full max-w-md">
-        <div class="text-center mb-8">
-            <div class="inline-flex w-14 h-14 rounded-2xl bg-emerald-600 text-white items-center justify-center font-bold text-2xl shadow-lg shadow-emerald-600/20 mb-3">
-                M
-            </div>
-            <h2 class="text-2xl font-bold tracking-tight text-slate-900">Logistik RSMM</h2>
-            <p class="text-sm text-slate-500 mt-1">RS Muhammadiyah Mardhatillah Randudongkal</p>
+<body class="min-h-full flex flex-col justify-between p-4 sm:p-6 bg-slate-50 font-sans antialiased text-slate-800">
+    <div class="my-auto w-full max-w-md mx-auto">
+        <!-- Header Branding -->
+        <div class="text-center mb-6">
+            <img src="{{ asset('images/logo-rsmm.png') }}" alt="Logo RSMM" class="w-16 h-16 mx-auto object-contain mb-3">
+            <h1 class="text-xl font-bold tracking-tight text-slate-900">Logistik RSMM</h1>
+            <p class="text-sm text-slate-500 mt-0.5">RS Muhammadiyah Mardhatillah Randudongkal</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
-            <div class="mb-6">
-                <h3 class="text-lg font-bold text-slate-800">Masuk Akun</h3>
-                <p class="text-xs text-slate-500">Khusus Petugas Admin Logistik</p>
+        <!-- Login Card -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-6 sm:p-7">
+            <div class="mb-5 pb-4 border-b border-slate-100">
+                <h2 class="text-lg font-bold text-slate-900">Masuk Akun Petugas Gudang</h2>
+                <p class="text-xs text-slate-500 mt-1">Masukkan username &amp; password petugas logistik atau admin.</p>
             </div>
 
             @if ($errors->any())
-                <div class="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
-                    <ul class="list-disc list-inside">
+                <div class="mb-5 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">
+                    <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
@@ -41,36 +42,48 @@
             <form action="{{ route('login') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="username" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
-                    <input type="text" id="username" name="username" value="{{ old('username') }}" required autofocus
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-hidden transition bg-slate-50/50 focus:bg-white"
+                    <label for="username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Username</label>
+                    <input type="text" id="username" name="username" value="{{ old('username') }}" required autofocus autocapitalize="none" autocomplete="username"
+                        class="w-full px-4 py-3 min-h-[48px] rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-hidden transition bg-slate-50/50 focus:bg-white"
                         placeholder="Masukkan username">
                 </div>
 
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label for="password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Password</label>
+                    <label for="password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password" required autocomplete="current-password"
+                            class="w-full px-4 py-3 pr-12 min-h-[48px] rounded-xl border border-slate-300 text-sm focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 outline-hidden transition bg-slate-50/50 focus:bg-white"
+                            placeholder="••••••••">
+                        <button type="button" onclick="const i = document.getElementById('password'); const s = i.type === 'password'; i.type = s ? 'text' : 'password'; this.querySelector('[data-eye=open]').classList.toggle('hidden', s); this.querySelector('[data-eye=closed]').classList.toggle('hidden', !s);"
+                            title="Lihat / sembunyikan password" aria-label="Lihat / sembunyikan password"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                            <svg data-eye="open" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            <svg data-eye="closed" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                        </button>
                     </div>
-                    <input type="password" id="password" name="password" required
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-hidden transition bg-slate-50/50 focus:bg-white"
-                        placeholder="••••••••">
                 </div>
 
                 <div class="flex items-center">
-                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
+                    <input type="checkbox" id="remember" name="remember" class="w-4 h-4 rounded text-emerald-700 focus:ring-emerald-600 border-slate-300">
                     <label for="remember" class="ml-2 block text-xs text-slate-600">Ingat saya di perangkat ini</label>
                 </div>
 
                 <button type="submit"
-                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-sm font-semibold shadow-md shadow-emerald-600/25 transition">
+                    class="w-full py-3 px-5 min-h-[48px] rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition cursor-pointer">
                     Masuk ke Sistem
                 </button>
             </form>
         </div>
 
-        <p class="text-center text-xs text-slate-400 mt-6">
-            Untuk pemohon unit ruangan, silakan scan barcode QR yang terpasang di ruangan masing-masing tanpa perlu login.
-        </p>
+        <div class="mt-6 text-center space-y-2">
+            <p class="text-xs text-slate-500">
+                Pemohon unit ruangan? <a href="{{ route('ruangan.portal.login') }}" class="font-semibold text-emerald-700 hover:underline">Masuk lewat Portal Permintaan Barang Ruangan &rarr;</a>
+            </p>
+        </div>
     </div>
+
+    <footer class="mt-8 text-center text-xs text-slate-400">
+        &copy; {{ date('Y') }} RS Muhammadiyah Mardhatillah Randudongkal
+    </footer>
 </body>
 </html>

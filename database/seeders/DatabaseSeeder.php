@@ -113,14 +113,14 @@ class DatabaseSeeder extends Seeder
         Item::create(['category_id' => $atk->id, 'name' => 'Stapler', 'unit_of_measure' => 'Pcs', 'stock' => 10, 'min_stock' => 2]);
         Item::create(['category_id' => $atk->id, 'name' => 'Isi Stapler', 'unit_of_measure' => 'Box', 'stock' => 20, 'min_stock' => 5]);
 
-        // Rumah Tangga — Tisu with special rules (BR-02)
+        // Rumah Tangga — Tisu follows each unit's own scheduled routine day (quota 1/week)
         $tisu = Item::create([
             'category_id' => $rumahTangga->id,
             'name' => 'Tisu',
             'unit_of_measure' => 'Pcs',
             'stock' => 100,
             'min_stock' => 20,
-            'available_days' => [1], // Monday only (ISO: 1 = Monday)
+            'available_days' => null,
         ]);
 
         Item::create(['category_id' => $rumahTangga->id, 'name' => 'Sabun Cuci Tangan', 'unit_of_measure' => 'Botol', 'stock' => 50, 'min_stock' => 10]);
@@ -135,12 +135,12 @@ class DatabaseSeeder extends Seeder
         Item::create(['category_id' => $cetakan->id, 'name' => 'Label Pasien', 'unit_of_measure' => 'Roll', 'stock' => 20, 'min_stock' => 5]);
 
         // ─── Kuota Tisu (BR-02 & BR-03) ───
-        // Global: max 1 pcs per request for all units
+        // Global: max 1 pcs per week for all units
         ItemQuota::create([
             'item_id' => $tisu->id,
             'unit_id' => null,
             'max_qty' => 1,
-            'period' => 'per_request',
+            'period' => 'per_week',
         ]);
 
         // Radiologi exception: max 3 pcs per week (BR-03)
@@ -159,5 +159,7 @@ class DatabaseSeeder extends Seeder
         Setting::setValue('wa_gateway_token', '');
         Setting::setValue('wa_message_template', 'Halo {nama}, pesanan Anda dari unit {unit} dengan nomor tiket {tiket} sudah *SIAP DIAMBIL* di Gudang Logistik. Silakan segera mengambil barang Anda. Terima kasih.');
         Setting::setValue('sla_minutes', '10');
+
+        $this->call(HospitalMasterSeeder::class);
     }
 }
